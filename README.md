@@ -9,9 +9,9 @@ An n8n automation that pulls Sales (Google Sheets), Project Delivery (Airtable) 
 
 | Folder | What it holds |
 |---|---|
-| `workflows/` | **The n8n workflows to import:** `ops-reporting.clean.json` (main), `error-alerts.clean.json` (crash alerts), `model-trial.clean.json` (the model comparison). Personal IDs are `PASTE_..._HERE` placeholders. |
+| `workflows/` | **The two n8n workflows to import:** `ops-reporting.clean.json` (main) and `error-alerts.clean.json` (crash alerts). Personal IDs are `PASTE_..._HERE` placeholders. |
 | `engine/` | The reporting engine (cleaning, period filters, metrics, data warnings) and the Claude prompt and number checker. The same code runs inside the **Build Reports** and **Check Insights** nodes. |
-| `n8n/` | The scripts that generate the workflow files from the engine, so the code in n8n and here never drift apart. |
+| `n8n/` | The scripts that generate the workflow files from the engine, so the code in n8n and here never drift apart. Also the model-comparison workflow (`n8n/model-trial/`) and the node code for pasting (`n8n/paste/`). |
 | `supabase/` | Tables, row-level security, login allowlist, run lock and the save function. |
 | `dashboard/` | The React dashboard (Vite, deployed on Vercel). The browser only holds the public Supabase key and can read nothing until signed in. |
 | `test/`, `test-data/` | The local simulator for each failure scenario, the checker tests and a copy of the source data. |

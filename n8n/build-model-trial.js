@@ -1,7 +1,7 @@
 // Builds the "Model Trial" n8n workflow: the same report input sent to several model/effort setups,
 // with measured tokens, time and cost saved to Supabase (table model_trials).
 //   node n8n/build-model-trial.js
-// Writes workflows/model-trial.json (your copy) and workflows/model-trial.clean.json (placeholders).
+// Writes n8n/model-trial/model-trial.json (your copy, git-ignored) and model-trial.clean.json (placeholders).
 //
 // Why a frozen input: every setup must answer the identical question, or the comparison means nothing.
 // The input is built here from the local copies of the three sources (test-data/), which match the live
@@ -219,8 +219,9 @@ return Object.entries(groups).map(([setup, rs]) => ({ json: {
   return { name: 'Koya Ops Reporting – Model Trial', nodes, connections, settings: { executionOrder: 'v1' }, pinData: {} };
 }
 
-const out = path.join(ROOT, 'workflows');
+const out = path.join(ROOT, 'n8n', 'model-trial');
+fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'model-trial.json'), JSON.stringify(build({ supabase_url: (fs.existsSync(path.join(__dirname, 'ids.local.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'ids.local.json'), 'utf8')).supabase_url : null) || 'PASTE_SUPABASE_PROJECT_URL_HERE' }), null, 2));
 fs.writeFileSync(path.join(out, 'model-trial.clean.json'), JSON.stringify(build({ supabase_url: 'PASTE_SUPABASE_PROJECT_URL_HERE' }), null, 2));
-console.log('Built workflows/model-trial.json and model-trial.clean.json');
+console.log('Built n8n/model-trial/model-trial.json and model-trial.clean.json');
 for (const k of PERIODS) console.log(`  ${k}: prompt ≈ ${Math.round((I.buildPrompt(INPUTS[k]) + FORMAT).length / 4)} tokens (rough, 4 chars per token)`);

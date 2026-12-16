@@ -2,7 +2,7 @@
 # Personal copies: your sheet, base, dashboard links (the *.clean.json files are the ones to submit)
 workflows/ops-reporting.json
 workflows/error-alerts.json
-workflows/model-trial.json
+n8n/model-trial/model-trial.json
 n8n/ids.local.json
 
 # Keys and local tool settings
