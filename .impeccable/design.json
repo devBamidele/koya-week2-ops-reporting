@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T12:00:00Z",
+  "title": "Design System: Koya Talent Operations Bulletin",
+  "extensions": {
+    "colorMeta": {
+      "chart-white": {
+        "role": "neutral",
+        "displayName": "Chart White",
+        "canonical": "#FAFBF8",
+        "tonalRamp": [
+          "#4B4B4A",
+          "#7D7E7C",
+          "#AFB0AE",
+          "#E1E2DF",
+          "#FBFCF9",
+          "#FCFDFB",
+          "#FEFEFD",
+          "#FEFFFE"
+        ]
+      },
+      "shoal-blue": {
+        "role": "neutral",
+        "displayName": "Shoal Blue",
+        "canonical": "#D6E6EE",
+        "tonalRamp": [
+          "#404547",
+          "#6B7377",
+          "#96A1A7",
+          "#C1CFD6",
+          "#DEEBF1",
+          "#E8F1F6",
+          "#F3F8FA",
+          "#FBFCFD"
+        ]
+      },
+      "navy-ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "#14202B",
+        "tonalRamp": [
+          "#060A0D",
+          "#0A1016",
+          "#0E161E",
+          "#121D27",
+          "#434D55",
+          "#7E848A",
+          "#B8BCBF",
+          "#E8E9EA"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#46566A",
+        "tonalRamp": [
+          "#151A20",
+          "#232B35",
+          "#313C4A",
+          "#3F4D5F",
+          "#6B7888",
+          "#99A2AD",
+          "#C8CCD2",
+          "#ECEEF0"
+        ]
+      },
+      "chart-blue": {
+        "role": "primary",
+        "displayName": "Chart Blue",
+        "canonical": "#1F4E79",
+        "tonalRamp": [
+          "#091724",
+          "#10273C",
+          "#163755",
+          "#1C466D",
+          "#4C7194",
+          "#849EB5",
+          "#BCCAD7",
+          "#E9EDF2"
+        ]
+      },
+      "overprint-magenta": {
+        "role": "tertiary",
+        "displayName": "Overprint Magenta",
+        "canonical": "#B5126F",
+        "tonalRamp": [
+          "#360521",
+          "#5A0938",
+          "#7F0D4E",
+          "#A31064",
+          "#C4418C",
+          "#D67DB0",
+          "#E9B8D4",
+          "#F8E7F1"
+        ]
+      },
+      "overprint-wash": {
+        "role": "tertiary",
+        "displayName": "Overprint Wash",
+        "canonical": "#FBEAF3",
+        "tonalRamp": [
+          "#4B4649",
+          "#7E757A",
+          "#B0A4AA",
+          "#E2D3DB",
+          "#FCEEF5",
+          "#FDF3F8",
+          "#FEF9FB",
+          "#FFFDFE"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#C5D1D9",
+        "tonalRamp": [
+          "#3B3F41",
+          "#62686C",
+          "#8A9298",
+          "#B1BCC3",
+          "#D1DAE1",
+          "#DFE6EA",
+          "#EEF1F4",
+          "#F9FAFB"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "large": {
+        "displayName": "Large",
+        "purpose": "The synopsis sentence only."
+      },
+      "large-figure": {
+        "displayName": "Large figure",
+        "purpose": "Lead reading of each area."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All other text; table figures at 700."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase section and area names, severity words."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All transitions and entrances."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Button and tab colour changes."
+      },
+      {
+        "name": "rule-draw",
+        "value": "700ms",
+        "purpose": "Masthead rule draws left to right on load."
+      },
+      {
+        "name": "settle",
+        "value": "520ms",
+        "purpose": "Bulletin fades and rises 4px when a report loads."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "960px"
+      },
+      {
+        "name": "narrow",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default square outline button (Refresh, Retry).",
+      "html": "<button class=\"ds-btn\">Refresh</button>",
+      "css": ":host{--ground:#FAFBF8;--shoal:#D6E6EE;--ink:#14202B;--ink-2:#46566A;--chart:#1F4E79;--overprint:#B5126F;--overprint-wash:#FBEAF3;--rule:#C5D1D9;} .ds-btn{font-family:'Public Sans Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:0;padding:0.5rem 0.875rem;min-height:2.5rem;cursor:pointer;transition:background-color 160ms cubic-bezier(0.16,1,0.3,1),color 160ms cubic-bezier(0.16,1,0.3,1);}.ds-btn:hover{background:var(--ink);color:var(--ground);}.ds-btn:focus-visible{outline:2px solid var(--chart);outline-offset:2px;}"
+    },
+    {
+      "name": "Solid Button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "Primary submit (run custom range).",
+      "html": "<button class=\"ds-btn-solid\">Run report</button>",
+      "css": ":host{--ground:#FAFBF8;--shoal:#D6E6EE;--ink:#14202B;--ink-2:#46566A;--chart:#1F4E79;--overprint:#B5126F;--overprint-wash:#FBEAF3;--rule:#C5D1D9;} .ds-btn-solid{font-family:'Public Sans Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums;font-weight:600;color:var(--ground);background:var(--ink);border:1px solid var(--ink);border-radius:0;padding:0.5rem 0.875rem;min-height:2.5rem;cursor:pointer;transition:background-color 160ms cubic-bezier(0.16,1,0.3,1);}.ds-btn-solid:hover{background:var(--chart);border-color:var(--chart);}.ds-btn-solid:focus-visible{outline:2px solid var(--chart);outline-offset:2px;}"
+    },
+    {
+      "name": "Period tabs",
+      "kind": "nav",
+      "refersTo": "period-tabs",
+      "description": "Period selector on the masthead rule.",
+      "html": "<div class=\"ds-periods\"><button aria-pressed=\"true\">30 days</button><button aria-pressed=\"false\">90 days</button><button aria-pressed=\"false\">Year to date</button></div><div class=\"ds-rule\"></div>",
+      "css": ":host{--ground:#FAFBF8;--shoal:#D6E6EE;--ink:#14202B;--ink-2:#46566A;--chart:#1F4E79;--overprint:#B5126F;--overprint-wash:#FBEAF3;--rule:#C5D1D9;} .ds-periods{display:flex;}.ds-periods button{font-family:'Public Sans Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums;font-weight:600;color:var(--ink-2);background:none;border:0;border-bottom:3px solid transparent;padding:0.5rem 0;margin-right:1.75rem;min-height:2.75rem;cursor:pointer;}.ds-periods button:hover{color:var(--ink);}.ds-periods button[aria-pressed='true']{color:var(--ink);border-bottom-color:var(--ink);}.ds-periods button:focus-visible{outline:2px solid var(--chart);outline-offset:2px;}.ds-rule{height:1px;background:var(--ink);}"
+    },
+    {
+      "name": "Date input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Custom range field.",
+      "html": "<label class=\"ds-field\">From<input type=\"date\" value=\"2026-01-01\"></label>",
+      "css": ":host{--ground:#FAFBF8;--shoal:#D6E6EE;--ink:#14202B;--ink-2:#46566A;--chart:#1F4E79;--overprint:#B5126F;--overprint-wash:#FBEAF3;--rule:#C5D1D9;} .ds-field{font-family:'Public Sans Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums;display:grid;gap:0.25rem;font-weight:600;color:var(--ink);}.ds-field input{font:inherit;font-weight:400;color:var(--ink);background:var(--ground);border:1px solid var(--ink-2);border-radius:0;padding:0.5rem 0.625rem;min-height:2.5rem;}.ds-field input:focus-visible{outline:2px solid var(--chart);outline-offset:2px;}"
+    },
+    {
+      "name": "Overprint tag",
+      "kind": "chip",
+      "refersTo": "overprint-tag",
+      "description": "Inline caveat marker, e.g. small sample.",
+      "html": "<span class=\"ds-tag\">small sample</span>",
+      "css": ":host{--ground:#FAFBF8;--shoal:#D6E6EE;--ink:#14202B;--ink-2:#46566A;--chart:#1F4E79;--overprint:#B5126F;--overprint-wash:#FBEAF3;--rule:#C5D1D9;} .ds-tag{font-family:'Public Sans Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums;display:inline-block;padding:0 0.375rem;border:1px solid var(--overprint);color:var(--overprint);line-height:1.4;border-radius:0;}"
+    },
+    {
+      "name": "Synopsis field",
+      "kind": "card",
+      "refersTo": "synopsis-field",
+      "description": "The one shoal-blue tint field; holds the general synopsis.",
+      "html": "<section class=\"ds-syn\"><h2>General synopsis</h2><p>Sales held steady: win rate stayed at 60% and revenue won was 34,200.</p></section>",
+      "css": ":host{--ground:#FAFBF8;--shoal:#D6E6EE;--ink:#14202B;--ink-2:#46566A;--chart:#1F4E79;--overprint:#B5126F;--overprint-wash:#FBEAF3;--rule:#C5D1D9;} .ds-syn{font-family:'Public Sans Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums;background:var(--shoal);color:var(--ink);padding:2rem;display:grid;gap:0.875rem;}.ds-syn h2{margin:0;font-size:0.9375rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;}.ds-syn p{margin:0;font-size:1.75rem;line-height:1.35;letter-spacing:-0.01em;max-width:46ch;}"
+    },
+    {
+      "name": "Area column",
+      "kind": "custom",
+      "refersTo": "area",
+      "description": "One sea area: name, lead figure, visibility, ruled readings.",
+      "html": "<article class=\"ds-area\"><h2>Sales</h2><div class=\"ds-lead\"><span>Revenue won</span><strong>34,200</strong></div><p class=\"ds-vis\"><b>Visibility</b><br>Moderate. 1 data notice affects these figures.</p><table><tr><th>Total leads</th><td>9</td><td>Up 12.5%</td></tr><tr><th>Win rate</th><td>60%</td><td>No change</td></tr></table></article>",
+      "css": ":host{--ground:#FAFBF8;--shoal:#D6E6EE;--ink:#14202B;--ink-2:#46566A;--chart:#1F4E79;--overprint:#B5126F;--overprint-wash:#FBEAF3;--rule:#C5D1D9;} .ds-area{font-family:'Public Sans Variable',system-ui,sans-serif;font-size:0.9375rem;line-height:1.5;font-variant-numeric:tabular-nums lining-nums;color:var(--ink);border-top:1px solid var(--ink);padding:1.25rem 0;display:grid;gap:1.25rem;max-width:22rem;}.ds-area h2{margin:0;font-size:0.9375rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;}.ds-lead{display:grid;gap:0.25rem;}.ds-lead span{color:var(--ink-2);}.ds-lead strong{font-size:1.75rem;line-height:1.15;letter-spacing:-0.01em;}.ds-vis{margin:0;color:var(--overprint);}.ds-vis b{text-transform:uppercase;letter-spacing:0.08em;}.ds-area table{border-collapse:collapse;width:100%;}.ds-area th,.ds-area td{padding:0.4375rem 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400;}.ds-area td:nth-child(2){font-weight:700;text-align:right;padding-right:0.875rem;}.ds-area td:last-child{color:var(--ink-2);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Forecast Bulletin",
+    "overview": "The report reads like a printed shipping forecast. Each department is a sea area, always read in the same order. The page is a chart-white sheet with navy ink, one shoal-blue tint field for the synopsis, and magenta overprint wherever the data cannot be fully trusted. Nothing is boxed, lifted or rounded. Structure comes from hairline rules, a strict column grid, and weight and case.\n\nDensity is high but calm: tabular figures in ruled tables, short prose, and a fixed reading order (masthead, synopsis, areas, risks and actions, breakdowns, notices).",
+    "keyCharacteristics": [
+      "Square corners everywhere; hairline rules, no cards or shadows.",
+      "Two type sizes; hierarchy by weight, case and rule.",
+      "Magenta means \"caveat\" and nothing else.",
+      "Tabular lining figures throughout."
+    ],
+    "rules": [
+      {
+        "name": "The Overprint Rule",
+        "body": "Magenta marks reduced trust, and only that. Never use it for emphasis, brand or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Tint Rule",
+        "body": "Shoal blue fills the synopsis, so the eye starts there. Other sections sit on bare paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Sizes Rule",
+        "body": "Only two font sizes exist. Rank text by weight, case, colour and the rule above it, never by adding a third size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "If something needs separating, draw a rule. Do not lift it.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do separate with 1px rules: navy-ink between sections, hairline between rows.",
+      "Do set every figure in tabular lining numerals, right-aligned, bold in tables.",
+      "Do keep the department order fixed: Sales, Project Delivery, People Ops.",
+      "Do use inline SVG arrows for tendency and keep the words (\"Up 12.5%\", \"No change\") next to them."
+    ],
+    "donts": [
+      "Don't round corners or add shadows.",
+      "Don't build KPI card grids or boxed tiles; areas are ruled columns.",
+      "Don't use magenta for anything except a caveat.",
+      "Don't add a third type size or a display face.",
+      "Don't add a currency symbol to amounts."
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "name": "Koya Ops Reporting – Crash Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Crash alerts\nRuns when the main workflow stops with an error. Records a failed run (so the dashboard history shows it) and emails the details.\n\nIn the main workflow: **Settings (⚙) → Error workflow → this workflow**.",
+        "width": 560,
+        "height": 420,
+        "color": 3
+      },
+      "id": "d552075c-64b7-67a6-88f1-ad867ee443c0",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ea523ea8-63b6-ffaa-8bfc-f7ffb38d39ac",
+      "name": "On Crash",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a771dc1f-8a0f-8e5a-5c69-f3b0c8dc2274",
+              "name": "supabase_url",
+              "value": "PASTE_SUPABASE_PROJECT_URL_HERE",
+              "type": "string"
+            },
+            {
+              "id": "99c19c36-0398-2b7e-1f51-6360540ea4e0",
+              "name": "alert_email",
+              "value": "PASTE_ALERT_EMAIL_HERE",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7e6fcbf7-c1ac-1f84-37ed-7b37fcf7e8b1",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.supabase_url }}/rest/v1/runs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ trigger: $json.execution.mode === 'webhook' ? 'refresh' : ($json.execution.mode === 'manual' ? 'manual' : 'schedule'), status: 'failed', error: (($json.execution.lastNodeExecuted || 'unknown node') + ': ' + (($json.execution.error && $json.execution.error.message) || 'unknown error')).slice(0, 1000), finished_at: new Date().toISOString() }) }}",
+        "options": {}
+      },
+      "id": "bb176645-21dd-3b5e-d232-d4e81da4091e",
+      "name": "Record Failed Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        160
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Settings').first().json.alert_email }}",
+        "subject": "=Operations bulletin update stopped with an error",
+        "emailType": "text",
+        "message": "=The operations bulletin update stopped part-way and did not finish.\nUpdate: {{ $now.setZone('UTC').toFormat('d LLL yyyy, HH:mm') }} UTC ({{ $('Settings').first().json.execution.mode === 'webhook' ? 'from the dashboard' : ($('Settings').first().json.execution.mode === 'manual' ? 'run by hand in n8n' : 'daily 06:00 run') }})\n\nWhat leaders see now\nThe last complete report, unchanged. Nothing half-finished is ever shown. The Issued time on the dashboard will not move until an update succeeds.\n\nWhere it stopped\nStep: {{ $('Settings').first().json.execution.lastNodeExecuted || 'unknown' }}\nError: {{ ($('Settings').first().json.execution.error || {}).message || 'no message' }}\nDetails: {{ $('Settings').first().json.execution.url || 'see Executions in n8n' }}\n\nWhat to do\n1. Open the details link to read the full error.\n2. Common causes: a connection (credential) that has expired, Supabase or a source being unavailable, or a value typed wrongly in Settings.\n3. Fix the cause, then run the workflow by hand in n8n, or press Update now on the dashboard.\n\nIf nothing is done, the next daily run at 06:00 tries again on its own.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f93211fa-3d34-e2a7-dce5-f893f643c28b",
+      "name": "Email Crash Details",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "On Crash": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Record Failed Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Failed Run": {
+      "main": [
+        [
+          {
+            "node": "Email Crash Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
