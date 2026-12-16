@@ -365,6 +365,13 @@ function salesMetrics(records, p, spendByMonth) {
   const noSource = won.filter((r) => r.lead_source == null);
   if (noSource.length) warn.push({ issue_type: 'missing_field', affects: 'revenue_by_lead_source', record_ids: noSource.map((r) => r.lead_id), detail: `${plural(noSource.length, 'won deal has', 'won deals have')} no lead source and ${noSource.length === 1 ? 'is' : 'are'} shown as "Unknown"` });
 
+  // Open deals dated before the period never fall inside it, so period pipeline value cannot show them
+  const olderOpen = records.filter((r) => r.record_date && r.record_date < p.start && (r.status === 'Qualified' || r.status === 'Proposal Sent'));
+  if (olderOpen.length) {
+    const val = sum(olderOpen.filter((r) => r.deal_amount != null).map((r) => r.deal_amount));
+    warn.push({ issue_type: 'outside_period', affects: 'pipeline_value', record_ids: [], detail: `${plural(olderOpen.length, 'open deal is', 'open deals are')} dated before this period (worth ${Math.round(val).toLocaleString('en-US')}) and ${olderOpen.length === 1 ? 'is' : 'are'} not in its pipeline value. Check whether ${olderOpen.length === 1 ? 'it is' : 'they are'} still live or should be closed` });
+  }
+
   const spend = spendForPeriod(spendByMonth, p);
   if (spend.missingMonths.length) warn.push({ issue_type: 'missing_amount', affects: 'marketing_spend, cost_per_lead', record_ids: [], detail: `No marketing spend recorded for ${spend.missingMonths.join(', ')}; spend may be understated` });
 

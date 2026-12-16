@@ -35,7 +35,11 @@ language sql stable
 security invoker
 set search_path = public
 as $$
-  select * from insights where fingerprint = any(p_fingerprints);
+  -- Only verified answers are reused; an unverified one makes the next run ask Claude again
+  select * from insights
+  where fingerprint = any(p_fingerprints)
+    and coalesce(jsonb_array_length(verification->'evidence_mismatches'), 0) = 0
+    and coalesce(jsonb_array_length(verification->'unmatched_numbers'), 0) = 0;
 $$;
 
 -- 3. Save a whole run in ONE transaction: all of it is saved, or none of it
@@ -107,7 +111,11 @@ begin
   select x.fingerprint, x.model, x.effort, x.content, coalesce(x.verification, '{}'::jsonb)
   from jsonb_to_recordset(coalesce(p->'insights', '[]'::jsonb))
        as x(fingerprint text, model text, effort text, content jsonb, verification jsonb)
-  on conflict (fingerprint) do nothing;
+  on conflict (fingerprint) do update
+    set model = excluded.model, effort = excluded.effort, content = excluded.content,
+        verification = excluded.verification, created_at = now()
+    where coalesce(jsonb_array_length(insights.verification->'evidence_mismatches'), 0) > 0
+       or coalesce(jsonb_array_length(insights.verification->'unmatched_numbers'), 0) > 0; -- a clean retry replaces an unverified answer
 
   for r in select * from jsonb_array_elements(coalesce(p->'reports', '[]'::jsonb)) loop
     insert into reports (run_id, period_key, period_start, period_end, compare_start, compare_end,
