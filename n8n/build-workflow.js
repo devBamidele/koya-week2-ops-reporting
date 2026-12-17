@@ -203,8 +203,8 @@ function build(ids) {
   node('Email Alert', 'n8n-nodes-base.gmail', 2.1, [3540, 400], {
     sendTo: "={{ $('Settings').first().json.alert_email }}",
     subject: "={{ $('Collect Results').first().json.email_subject }}",
-    emailType: 'text',
-    message: "={{ $('Collect Results').first().json.email_body }}",
+    emailType: 'html',
+    message: "={{ $('Collect Results').first().json.email_html }}",
     options: { appendAttribution: false },
   }, { retryOnFail: true, maxTries: 2 });
 
@@ -274,15 +274,18 @@ function buildErrorWorkflow(ids) {
       { parameters: {
           sendTo: "={{ $('Settings').first().json.alert_email }}",
           subject: '=Operations bulletin update stopped with an error',
-          emailType: 'text',
-          message: "=The operations bulletin update stopped part-way and did not finish.\nUpdate: {{ $now.setZone('UTC').toFormat('d LLL yyyy, HH:mm') }} UTC ({{ $('Settings').first().json.execution.mode === 'webhook' ? 'from the dashboard' : ($('Settings').first().json.execution.mode === 'manual' ? 'run by hand in n8n' : 'daily 06:00 run') }})\n\nWhat leaders see now\nThe last complete report, unchanged. Nothing half-finished is ever shown. The Issued time on the dashboard will not move until an update succeeds.\n\nWhere it stopped\nStep: {{ $('Settings').first().json.execution.lastNodeExecuted || 'unknown' }}\nError: {{ ($('Settings').first().json.execution.error || {}).message || 'no message' }}\nDetails: {{ $('Settings').first().json.execution.url || 'see Executions in n8n' }}\n\nWhat to do\n1. Open the details link to read the full error.\n2. Common causes: a connection (credential) that has expired, Supabase or a source being unavailable, or a value typed wrongly in Settings.\n3. Fix the cause, then run the workflow by hand in n8n, or press Update now on the dashboard.\n\nIf nothing is done, the next daily run at 06:00 tries again on its own.",
+          emailType: 'html',
+          message: "={{ $('Build Crash Email').first().json.html }}",
           options: { appendAttribution: false } },
-        id: p('mail'), name: 'Email Crash Details', type: 'n8n-nodes-base.gmail', typeVersion: 2.1, position: [600, 160] },
+        id: p('mail'), name: 'Email Crash Details', type: 'n8n-nodes-base.gmail', typeVersion: 2.1, position: [800, 160] },
+      { parameters: { jsCode: fs.readFileSync(path.join(__dirname, 'code', 'crash-email.js'), 'utf8') },
+        id: p('crashmail'), name: 'Build Crash Email', type: 'n8n-nodes-base.code', typeVersion: 2, position: [600, 160] },
     ],
     connections: {
       'On Crash': { main: [[{ node: 'Settings', type: 'main', index: 0 }]] },
       Settings: { main: [[{ node: 'Record Failed Run', type: 'main', index: 0 }]] },
-      'Record Failed Run': { main: [[{ node: 'Email Crash Details', type: 'main', index: 0 }]] },
+      'Record Failed Run': { main: [[{ node: 'Build Crash Email', type: 'main', index: 0 }]] },
+      'Build Crash Email': { main: [[{ node: 'Email Crash Details', type: 'main', index: 0 }]] },
     },
     settings: { executionOrder: 'v1' },
     pinData: {},

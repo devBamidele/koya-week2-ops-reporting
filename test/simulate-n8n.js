@@ -91,3 +91,4 @@ console.log('Collect Results → run status:', col[0].json.run_status, '| insigh
 console.log('  alerts:', p.alerts_sent.map((a) => a.alert_key).join(', ') || 'none');
 console.log('  payload size:', Math.round(JSON.stringify({ p }).length / 1024), 'KB');
 fs.writeFileSync(`test/payload-${scenario}.json`, JSON.stringify({ p }));
+if (process.env.EMAIL_OUT) fs.writeFileSync(process.env.EMAIL_OUT, col[0].json.email_html || '');

@@ -44,14 +44,14 @@ const list = (xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')
 function sourceAdvice(name, reason) {
   const r = String(reason);
   if (/could not be fetched/.test(r)) return name === 'people'
-    ? 'Check the People Ops API address in the workflow Settings and whether the API is up. If it is a temporary outage, the next run retries on its own.'
-    : `Check that ${SOURCE[name].where} still exists, that the ID in the workflow Settings is right, and that the n8n connection to it has not expired.`;
-  if (/returned no rows/.test(r)) return `Check that ${SOURCE[name].where} still holds its data (not emptied, moved or filtered).`;
-  if (/missing expected column/.test(r)) return 'A column was renamed or removed. Restore the original column name(s), then run the update again.';
-  if (/down from/.test(r)) return 'Many rows disappeared since the last run. Check whether they were deleted by mistake before trusting the new numbers.';
-  if (/format may have changed/.test(r)) return 'Most rows have no usable date or ID. Someone may have changed the date format (it must be YYYY-MM-DD) or the ID column.';
-  if (/splitting results into pages/.test(r)) return 'The API now sends its data in pages. The workflow needs a small change to read every page; until then People Ops figures stay on the saved copy.';
-  return 'Open the latest run in n8n (Executions) to see the details.';
+    ? 'Check the People Ops API is up. The next run retries on its own.'
+    : `Check ${SOURCE[name].where} still exists and its ID in Settings is right.`;
+  if (/returned no rows/.test(r)) return `Check ${SOURCE[name].where} still holds its data.`;
+  if (/missing expected column/.test(r)) return 'A column was renamed or removed. Put the original name back.';
+  if (/down from/.test(r)) return 'Many rows disappeared. Check they were not deleted by mistake.';
+  if (/format may have changed/.test(r)) return 'Dates must be YYYY-MM-DD. Check the date and ID columns.';
+  if (/splitting results into pages/.test(r)) return 'The API now pages its results. The workflow needs a small update.';
+  return 'Open the latest run in n8n (Executions) for details.';
 }
 
 const candidates = failed.map(([name, st]) => ({
@@ -60,8 +60,8 @@ const candidates = failed.map(([name, st]) => ({
   title: `${SOURCE[name].name} could not be updated`,
   happened: `${SOURCE[name].name} ${st.reason}.`,
   sees: st.used_fallback
-    ? `${SOURCE[name].name.replace(' data', '')} figures from the last good copy (${when(ctx.stored_as_of && ctx.stored_as_of[name])}), with a notice saying so.`
-    : `No ${SOURCE[name].name.replace(' data', '')} figures at all, with a notice explaining why. (There was no earlier copy to fall back on.)`,
+    ? `The last good copy, from ${when(ctx.stored_as_of && ctx.stored_as_of[name])}.`
+    : 'No figures for this area, with a notice explaining why.',
   todo: sourceAdvice(name, st.reason),
 }));
 const unavailable = reports.filter((r) => r.insight_status === 'unavailable').map((r) => PERIOD[r.period_key] || r.period_key);
@@ -70,8 +70,8 @@ if (unavailable.length) candidates.push({
   detail: `Claude could not write insights for ${unavailable.join(', ')}`,
   title: `The written summary could not be produced (${list(unavailable)})`,
   happened: 'Claude did not return a usable summary. All figures were still calculated and saved.',
-  sees: 'Every figure as normal. Where the written summary would be, a note says it is unavailable for this update.',
-  todo: 'Check the Anthropic account (credit balance and API key). If it was a temporary outage, the next run tries again on its own.',
+  sees: 'All figures as normal, without the written summary.',
+  todo: 'Check the Anthropic credit and API key. The next run retries on its own.',
 });
 const unverified = reports.filter((r) => r.insight_status === 'unverified').map((r) => PERIOD[r.period_key] || r.period_key);
 if (unverified.length) candidates.push({
@@ -79,8 +79,8 @@ if (unverified.length) candidates.push({
   detail: `Claude quoted numbers that did not match for ${unverified.join(', ')}`,
   title: `The written summary is marked "unverified" (${list(unverified)})`,
   happened: 'The automatic check could not match one or more figures in Claude\'s summary to the calculated data.',
-  sees: 'The figures themselves are unaffected. The written summary is shown with an "unverified" label.',
-  todo: 'Nothing urgent. Read the flagged summary on the dashboard; if this keeps happening, look at the latest run in n8n.',
+  sees: 'All figures as normal. The summary is labelled "unverified".',
+  todo: 'Nothing urgent. If it keeps happening, check the latest run in n8n.',
 });
 const alerts = candidates.filter((a) => {
   const last = ctx.alert_log && ctx.alert_log[a.alert_key];
@@ -111,4 +111,39 @@ const body = [
   `You will not get this same alert again for ${cooldownH} hours, even if the problem continues.${dash}`,
 ].join('\n');
 
-return [{ json: { payload, run_status: runStatus, has_alerts: alerts.length > 0, email_subject: subject, email_body: body } }];
+// Same content as an HTML email in the dashboard's look (inline styles only: email apps drop <style> blocks and web fonts)
+const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const F = "font-family:'Public Sans',Arial,Helvetica,sans-serif;";
+const tone = runStatus === 'failed' ? { label: 'NOT UPDATED', bg: '#B5126F' } : { label: 'NEEDS ATTENTION', bg: '#B5126F' };
+const row = (k, v) => `<tr><td style="${F}padding:12px 0 0;"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#46566A;">${k}</div><div style="font-size:15px;line-height:1.5;color:#14202B;padding-top:2px;">${esc(v)}</div></td></tr>`;
+const blocks = alerts.map((a, i) => `
+  <tr><td style="padding:0 24px 20px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-left:4px solid #B5126F;background:#FFFFFF;border-top:1px solid #C5D1D9;border-right:1px solid #C5D1D9;border-bottom:1px solid #C5D1D9;">
+      <tr><td style="padding:18px 22px 20px;">
+        <div style="${F}font-size:18px;font-weight:700;color:#14202B;line-height:1.3;">${alerts.length > 1 ? `${i + 1}. ` : ''}${esc(a.title)}</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          ${row('Dashboard shows', a.sees)}${row('What to do', a.todo)}
+        </table>
+      </td></tr>
+    </table>
+  </td></tr>`).join('');
+const button = String(S.dashboard_url || '').startsWith('http')
+  ? `<tr><td style="padding:4px 32px 28px;"><a href="${esc(S.dashboard_url)}" style="${F}display:inline-block;background:#14202B;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:700;padding:12px 22px;">Open the dashboard</a></td></tr>` : '';
+const html = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#EEF2F0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F0;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FAFBF8;border:1px solid #C5D1D9;">
+  <tr><td style="background:#14202B;padding:20px 32px;">
+    <div style="${F}font-size:12px;font-weight:700;letter-spacing:.12em;color:#D6E6EE;">KOYA TALENT · OPERATIONS BULLETIN</div>
+  </td></tr>
+  <tr><td style="background:#D6E6EE;padding:22px 32px;">
+    <span style="${F}display:inline-block;background:${tone.bg};color:#FFFFFF;font-size:11px;font-weight:700;letter-spacing:.1em;padding:4px 8px;">${tone.label}</span>
+    <div style="${F}font-size:22px;font-weight:700;color:#14202B;line-height:1.3;padding-top:10px;">${runStatus === 'failed' ? 'The bulletin was not updated.' : 'Updated, but something needs attention.'}</div>
+    <div style="${F}font-size:14px;color:#46566A;padding-top:6px;">Update: ${esc(when(run.started_at))} · ${esc(TRIGGER[run.trigger] || run.trigger)}</div>
+  </td></tr>
+  <tr><td style="height:24px;line-height:24px;">&nbsp;</td></tr>
+  ${blocks}
+  ${button}
+  <tr><td style="${F}padding:16px 32px 24px;border-top:1px solid #C5D1D9;font-size:13px;line-height:1.5;color:#46566A;">No repeat of this alert for ${cooldownH} hours.</td></tr>
+</table></td></tr></table></body></html>`;
+
+return [{ json: { payload, run_status: runStatus, has_alerts: alerts.length > 0, email_subject: subject, email_body: body, email_html: html } }];

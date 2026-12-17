@@ -292,12 +292,12 @@ declare
 begin
   if p_trigger = 'refresh' then
     select max(coalesce(finished_at, started_at)) into v_last
-    from runs where status in ('success', 'partial') and trigger in ('refresh', 'schedule', 'manual');
+    from runs where status in ('success', 'partial') and trigger = 'refresh'; -- only dashboard presses count; runs by hand or on schedule don't start the cooldown;
     if v_last > now() - make_interval(mins => p_cooldown_minutes) then
       v_ago := floor(extract(epoch from now() - v_last) / 60)::int;
       v_wait := greatest(1, p_cooldown_minutes - v_ago);
       return jsonb_build_object('ok', false, 'http_status', 429, 'message',
-        format('The bulletin was updated %s. To avoid repeat work, Update now can be used once every %s minutes. Try again in %s minute%s.',
+        format('The bulletin was updated from the dashboard %s. To avoid repeat work, Update now can be used once every %s minutes. Try again in %s minute%s.',
                case when v_ago = 0 then 'less than a minute ago' when v_ago = 1 then '1 minute ago' else v_ago || ' minutes ago' end,
                p_cooldown_minutes, v_wait, case when v_wait = 1 then '' else 's' end));
     end if;
